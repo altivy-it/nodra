@@ -116,10 +116,29 @@ Para forçar o logout de um usuário específico em todas as instâncias:
 
 Para validar o funcionamento da revogação em laboratório:
 
+O script troca temporariamente as policies da permission
+`vault-<VaultId>-vault-read` por uma policy de tempo que sempre nega, valida o
+`403` pelo gateway, restaura a policy do proprietário no `finally` e confirma
+que o acesso voltou. Use apenas vaults sintéticos: durante o ensaio, nenhum
+usuário lê o vault informado.
+
 ```powershell
-# Executa a remoção temporária, valida negação 403 e restaura a associação
 pwsh -File tools/scripts/test-keycloak-revocation.ps1 `
-  -BaseUrl https://localhost:7443 `
+  -KeycloakBaseUrl https://localhost:7443 `
+  -AppBaseUrl https://localhost:7443/nodra `
   -Username lzocateli `
   -VaultId lab-0001
 ```
+
+No laboratório Linux com Podman, informe os arquivos de ambiente do lab e
+confie na CA local apenas para esse processo:
+
+```bash
+lab=~/.local/share/nodra-lab
+SSL_CERT_FILE=$lab/certs/rootCA.pem pwsh -NoProfile -File tools/scripts/test-keycloak-revocation.ps1 \
+  -ContainerEngine podman \
+  -EnvironmentFile "$lab/secrets/nodra.env,$lab/secrets/lab-user.env"
+```
+
+Se o ensaio for interrompido, `-RestoreOnly` restaura a permission e remove a
+policy temporária.

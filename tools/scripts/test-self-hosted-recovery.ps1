@@ -127,23 +127,23 @@ echo P04_STAGE=INITDB
 gosu postgres initdb -D /tmp/altivy-recovery/pgdata --auth-local=trust --auth-host=reject --username=restore_operator >/dev/null
 gosu postgres pg_ctl -D /tmp/altivy-recovery/pgdata -o "-c listen_addresses='' -c unix_socket_directories='/tmp/altivy-recovery/socket' -p 55432" -w start >/dev/null
 export PGHOST=/tmp/altivy-recovery/socket PGPORT=55432 PGUSER=restore_operator
-gosu postgres createdb restore_lab
+gosu postgres createdb altivy
 runtime_password=$(od -An -N32 -tx1 /dev/urandom | tr -d ' \n')
 migrator_password=$(od -An -N32 -tx1 /dev/urandom | tr -d ' \n')
 psql -Xq -d postgres -v ON_ERROR_STOP=1 \
   -c "CREATE ROLE altivy_migrator LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS PASSWORD '$migrator_password'" \
   -c "CREATE ROLE altivy_runtime LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS PASSWORD '$runtime_password'" \
-  -c 'GRANT CREATE ON DATABASE restore_lab TO altivy_migrator'
+  -c 'GRANT CREATE ON DATABASE altivy TO altivy_migrator'
 echo P04_STAGE=PG_RESTORE
-pg_restore --no-owner --no-privileges --exit-on-error --dbname=restore_lab "/backups/$BACKUP_ID.dump"
+pg_restore --no-owner --no-privileges --exit-on-error --dbname=altivy "/backups/$BACKUP_ID.dump"
 echo P04_STAGE=BOOTSTRAP
 {
   printf "\\set altivy_runtime_password '%s'\n" "$runtime_password"
   printf "\\set altivy_migrator_password '%s'\n" "$migrator_password"
   cat /bootstrap/001-bootstrap-altivy-roles.sql
-} | psql -Xq -d restore_lab -v ON_ERROR_STOP=1
+} | psql -Xq -d altivy -v ON_ERROR_STOP=1
 echo P04_STAGE=OWNERSHIP
-psql -Xq -d restore_lab -v ON_ERROR_STOP=1 <<'SQL'
+psql -Xq -d altivy -v ON_ERROR_STOP=1 <<'SQL'
 DO $p04$
 DECLARE item record;
 BEGIN
@@ -196,12 +196,12 @@ cd /tmp/altivy-recovery/files
 tar -xzf "/backups/$BACKUP_ID.tar.gz"
 sha256sum --check "/backups/$BACKUP_ID.files.sha256" >/dev/null
 echo P04_STAGE=MIGRATIONS
-ALTIVY_DESIGNTIME_CONNECTION_STRING="Host=/tmp/altivy-recovery/socket;Port=55432;Database=restore_lab;Username=altivy_migrator;Password=$migrator_password" /test/current-efbundle >/tmp/altivy-recovery/migrator.log 2>&1
+ALTIVY_DESIGNTIME_CONNECTION_STRING="Host=/tmp/altivy-recovery/socket;Port=55432;Database=altivy;Username=altivy_migrator;Password=$migrator_password" /test/current-efbundle >/tmp/altivy-recovery/migrator.log 2>&1
 echo P04_STAGE=RUNTIME_ROLE
-vault_count=$(PGPASSWORD="$runtime_password" psql -XAt -h /tmp/altivy-recovery/socket -p 55432 -U altivy_runtime -d restore_lab -c 'SELECT count(*) FROM altivy.vaults')
+vault_count=$(PGPASSWORD="$runtime_password" psql -XAt -h /tmp/altivy-recovery/socket -p 55432 -U altivy_runtime -d altivy -c 'SELECT count(*) FROM altivy.vaults')
 role_flags=$(psql -XAt -d postgres -c "SELECT rolsuper::text||'|'||rolcreatedb::text||'|'||rolcreaterole::text||'|'||rolbypassrls::text||'|'||rolcanlogin::text FROM pg_roles WHERE rolname='altivy_runtime'")
 test "$role_flags" = 'false|false|false|false|true'
-if PGPASSWORD="$runtime_password" psql -Xq -h /tmp/altivy-recovery/socket -p 55432 -U altivy_runtime -d restore_lab -v ON_ERROR_STOP=1 -c 'CREATE TABLE altivy.p04_forbidden (id integer)' >/dev/null 2>&1; then exit 31; fi
+if PGPASSWORD="$runtime_password" psql -Xq -h /tmp/altivy-recovery/socket -p 55432 -U altivy_runtime -d altivy -v ON_ERROR_STOP=1 -c 'CREATE TABLE altivy.p04_forbidden (id integer)' >/dev/null 2>&1; then exit 31; fi
 tar -tzf "/backups/$BACKUP_ID.tar.gz" | sed 's:/$::' | sort > /tmp/altivy-recovery/archive-tree
 find vaults bff-keys -print | sort > /tmp/altivy-recovery/restored-tree
 cmp /tmp/altivy-recovery/archive-tree /tmp/altivy-recovery/restored-tree

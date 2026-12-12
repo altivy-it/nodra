@@ -227,9 +227,11 @@ descritas em [../../frontend/tests/e2e/README.md](../../frontend/tests/e2e/READM
 ## Validar revogação
 
 Com Keycloak, PostgreSQL e o Compose E2E saudáveis, execute o script abaixo a
-partir da raiz. Ele remove temporariamente `lzocateli` de `/altivy/readers`,
-valida que `lab-0001` retorna `403` pelo browser e restaura a associação mesmo
-quando o teste falhar:
+partir da raiz. Ele revoga temporariamente `vault:read` de `lab-0001` no
+Authorization Services do client `altivy-api`, valida que o vault retorna `403`
+pelo browser, restaura a policy do proprietário mesmo quando o teste falhar e
+confirma que o acesso voltou. Parâmetros e uso com Podman estão em
+[rotacao-segredos-chaves-revogacao.md](../../docs/runbooks/rotacao-segredos-chaves-revogacao.md):
 
 ```powershell
 .\tools\scripts\test-keycloak-revocation.ps1
