@@ -1,4 +1,4 @@
-# AltivyNotes — plano de migração de prompts para skills
+# Nodra — plano de migração de prompts para skills
 
 | Campo | Valor |
 | --- | --- |
@@ -6,7 +6,7 @@
 | Origem | IA assistida |
 | Revisor humano | solicitante desta conversa; decisões de escopo confirmadas em 2026-10-22 após a solicitação das 17:22 (-03:00) |
 | Criado em / atualizado em | 2026-10-22 |
-| Projeto | `/home/u_zocatel/projetos/AltivyNotes` |
+| Projeto | `nodra` (à época, checkout local `AltivyNotes`) |
 | Escopo | quatro prompts locais; nenhuma alteração no produto |
 
 Este documento é a origem histórica da
@@ -145,7 +145,7 @@ código, testes da aplicação, vaults e secrets. Não migrar MCP neste escopo.
 2. Formalização em Spec Kit e autorização explícita das tarefas.
 3. Registro da referência anterior; implementação independente de A1 a A4.
 4. Atualização de referências e comparação semântica, fluxo por fluxo.
-5. Testes de descoberta/argumentos/restrições no Copilot, com raiz AltivyNotes
+5. Testes de descoberta/argumentos/restrições no Copilot, com raiz Nodra
    selecionada e também com Dokpod presente na workspace.
 6. Remoção dos prompts somente após evidência e revisão do diff.
 

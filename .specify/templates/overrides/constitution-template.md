@@ -1,5 +1,5 @@
 # Constituição do [PROJECT_NAME]
-<!-- Exemplo: Constituição do AltivyNotes. -->
+<!-- Exemplo: Constituição do Nodra. -->
 
 > Redija esta constituição em português brasileiro (pt-BR), preservando identificadores e termos técnicos necessários.
 

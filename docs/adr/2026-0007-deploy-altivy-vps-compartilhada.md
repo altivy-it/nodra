@@ -1,4 +1,4 @@
-# ADR 2026-0007: Deploy do Altivy Notes em VPS com infraestrutura compartilhada
+# ADR 2026-0007: Deploy do Nodra em VPS com infraestrutura compartilhada
 
 **Status:** superseded  
 **Data:** 2026-09-29  
@@ -11,14 +11,14 @@
 
 ## Contexto
 
-O Altivy Notes precisa de deploy automatizado e reversível em uma VPS dedicada,
+O Nodra precisa de deploy automatizado e reversível em uma VPS dedicada,
 mas o NGINX, PostgreSQL e Keycloak já operam como infraestrutura compartilhada.
 O domínio público da aplicação será `https://notes.altivy.it`; o Keycloak
 compartilhado permanece em `https://credential.altivy.it`.
 
 Os workflows atuais não publicam aplicações nem configuram os serviços
 compartilhados. A aplicação já possui imagens Docker para web, API, BFF e
-worker, além de migrations EF Core. O frontend E2E usa o subpath `/notes/`,
+worker, além de migrations EF Core. O frontend E2E usa o subpath `/nodra/`,
 enquanto a instalação de produção usa a raiz do domínio.
 
 ## Forças de decisão

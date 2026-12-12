@@ -26,7 +26,7 @@ validação independentes.
 
 ## Convencoes de Caminhos
 
-- **AltivyNotes**: hosts backend em `backend/apps/`, bibliotecas em `backend/libs/` e testes em `backend/tests/`; frontend em `frontend/web/` e `frontend/libs/`, testes de jornadas em `frontend/tests/`; contratos em `contracts/` e operação em `deploy/`
+- **Nodra**: hosts backend em `backend/apps/`, bibliotecas em `backend/libs/` e testes em `backend/tests/`; frontend em `frontend/web/` e `frontend/libs/`, testes de jornadas em `frontend/tests/`; contratos em `contracts/` e operação em `deploy/`
 - Use a estrutura real definida em `plan.md`; não invente projetos ou diretórios.
 
 <!--

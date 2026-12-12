@@ -104,7 +104,7 @@ reavaliadas por ADR próprio com evidência de demanda e controles operacionais.
 
 ### Opção T1: message extension baseada em bot com action command
 
-Um app do Teams registra uma action command **Salvar no Altivy Notes**,
+Um app do Teams registra uma action command **Salvar no Nodra**,
 disponível sobre uma mensagem existente e na área de composição. O Teams invoca
 um bot hospedado pelo Altivy via Bot Framework; o bot abre um dialog para
 confirmar título, destino e conteúdo, e envia a atividade autenticada ao
@@ -148,7 +148,7 @@ Vantagens: configuração simples, sem publicação de app. Desvantagens: exige
 `@mention`, funciona apenas em canal público, é configurado por equipe (não
 organizacional) e não oferece dialog, confirmação estruturada nem a
 experiência completa do app. Adequado apenas como fallback manual limitado
-para produtores `external-push`, não como baseline do app Altivy Notes.
+para produtores `external-push`, não como baseline do app Nodra.
 
 ## Decisão
 

@@ -30,13 +30,14 @@
 | Dominios/certificados altivy e identidade AKB | Infraestrutura externa da empresa | Fora do escopo de rename do produto |
 | Specs anteriores, ADRs e docs/plan | Historico | Preservar evidencias e planos congelados |
 | Aliases altivy-notes-* das quatro skills auxiliares | Instrucoes locais e registros historicos | Compatibilidade de comandos, sem alterar componentes oficiais |
-| Titulo historico da constituicao ratificada | Governanca | Sem alterar principios ou ratificacao no fluxo de renomeacao |
 | Paths locais existentes | Ambiente de desenvolvimento/operacao | Nao mover workspace, vaults ou secrets implicitamente |
 
 > **Revisão de 2026-12-11 (decisão humana, spec 014):** os aliases `notes-web`/`notes-bff`
 > da rede `identity-global` passaram a `nodra-web`/`nodra-bff`, e o prefixo público
 > local passou de `/notes` para `/nodra` (com `301` a partir de `/notes`). Realm,
-> clients, banco, roles e tema `altivy` continuam preservados.
+> clients, banco, roles e tema `altivy` continuam preservados. Na mesma data, o mantenedor
+> decidiu tratar o antigo AltivyNotes como Nodra em todo o repositório: ADRs antigos usam
+> `/nodra` e o nome Nodra, e a constituição passou à versão 1.0.1 com o nome Nodra.
 
 Preservar identificadores nao autoriza preservar nomes de produto visiveis incorretos. Nao adicionar fallback de issuer/audience nem aceitar tokens de dois realms para facilitar a renomeacao.
 
