@@ -19,7 +19,7 @@ services:
           - web
       identity-global:
         aliases:
-          - notes-web
+          - nodra-web
 
   bff:
     build:
@@ -59,7 +59,7 @@ services:
           - bff
       identity-global:
         aliases:
-          - notes-bff
+          - nodra-bff
 
   vaults-init:
     image: lzocateli/dotnet-aspnet:10.0.11-noble

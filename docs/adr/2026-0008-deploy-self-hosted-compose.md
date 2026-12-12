@@ -9,7 +9,7 @@
 
 ## Contexto
 
-O Altivy Notes é um produto self-hosted distribuído por containers. Gateway,
+O Nodra é um produto self-hosted distribuído por containers. Gateway,
 PostgreSQL e Keycloak são aplicações independentes, compartilhadas com outros
 produtos e operadas pelo repositório `architecture-knowledge-base`. Misturá-las
 ao Compose do produto duplica ownership e acopla ciclos de vida distintos.
@@ -52,7 +52,7 @@ integram a stack permanente.
 
 O produto não publica portas. Web e BFF expõem aliases restritos na rede externa
 `identity-global`; API e worker alcançam o banco pela rede `identity-client`.
-O gateway compartilhado termina TLS e encaminha `/notes` aos aliases do produto.
+O gateway compartilhado termina TLS e encaminha `/nodra` aos aliases do produto.
 
 Keycloak não é provisionado nem configurado pelo Compose do produto. O operador
 fornece um realm dedicado e o issuer TLS alcançável pelo browser e pelos

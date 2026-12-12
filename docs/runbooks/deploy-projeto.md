@@ -21,21 +21,58 @@ O workflow envia manifesto e token efêmero por stdin para um diretório remoto
 restrito, chama `DEPLOY_HOOK apply` e remove o diretório e a chave temporária.
 Nenhuma imagem ou digest livre é aceito como entrada do workflow.
 
-O hook é um contrato externo e **não está instalado nem homologado** por esta
-feature. Deve implementar:
+O hook versionado é
+[`deploy/hooks/nodra-deploy-hook.sh`](../../deploy/hooks/nodra-deploy-hook.sh)
+(contrato em `specs/014-gates-prontidao-release/contracts/nodra-deploy-hook.md`).
+Ele foi homologado no laboratório Podman, mas **ainda não está instalado** em
+`quality` nem em `production`. Comandos:
 
-- `apply <manifesto> <arquivo-token> <actor>`: consumir somente o manifesto
-	validado, conferir repositório/digests, gerar images.env em arquivo novo,
-	executar preflight/backup/migrations e aplicar as mesmas imagens de forma
-	idempotente com Compose, sem mover secrets ou dados.
-- `check <manifesto> <versão>`: conferir digests, versão, usuário e saúde dos
-	containers e usar apenas a borda nginx para verificações HTTP.
+- `apply <manifesto> <arquivo-token> <actor>`: exige exatamente as cinco imagens
+	`ghcr.io/altivy-it/nodra-*` com digest `sha256` e `repository`
+	`altivy-it/nodra`. Recusa qualquer outra entrada com código 3, sem tocar no
+	host. Faz login com authfile temporário e pull por digest. Se nenhuma imagem
+	mudou, encerra sem parar, migrar ou recriar nada. Caso contrário:
+	1. valida o Compose com o override `compose-release.yaml` gerado (código 1);
+	2. para `bff`, `api` e `worker` e cria o backup coordenado no formato de
+		`start-self-hosted.ps1` (dump, tar de `vaults/` e `bff-keys/`, metadata e
+		checksums). Se não conseguir parar ou copiar, retoma os writers e sai com
+		código 4;
+	3. executa `nodra-migrations` pelo digest; em caso de falha, retoma os
+		writers e sai com código 5;
+	4. recria os serviços desatualizados e aguarda containers saudáveis e
+		`HEALTH_URL` com `"authenticated":false` (código 6).
+- `check <manifesto> <versão>`: confere versão do manifesto, label
+	`org.opencontainers.image.version`, ID da imagem em execução, estado dos
+	containers e a borda nginx. Divergências saem com código 7.
+
+### Instalar em um host Podman
+
+1. Copie o script para o caminho de `DEPLOY_HOOK` (em `quality`:
+	`/home/brazildevops/nodra-deploy/nodra-deploy-hook.sh`) com modo `0755`, sem
+	permissão de escrita para outros usuários.
+2. Crie `~/.config/nodra-deploy/deploy.env` com modo `0600`, usando as chaves
+	de `nodra-deploy-hook.sh --help`: diretório e arquivos do Compose,
+	env-files, projeto, rede/env-file de migrations (com
+	`ALTIVY_DESIGNTIME_CONNECTION_STRING`), container PostgreSQL, `DATA_ROOT` e
+	`HEALTH_URL` público (`https://<host>/nodra/bff/session`). Env-files com
+	secrets ficam fora do repositório, com modo `0600`.
+3. Execute `nodra-deploy-hook.sh --help` e um `check` com o manifesto da versão
+	em execução antes do primeiro `apply` real.
+
+Evidência de laboratório (2026-11-24, registry local espelhando
+`ghcr.io/altivy-it`):
+- seis manifestos inválidos foram recusados com código 3;
+- a configuração incompleta foi recusada com código 1, sem parar serviços;
+- o `apply` recriou somente o serviço ausente, depois de backup e migrations;
+- o `check` foi aprovado nos quatro serviços e na borda;
+- a reaplicação foi idempotente;
+- `test-self-hosted-recovery.ps1` restaurou o backup gerado pelo hook (5 vaults).
 
 `tools/scripts/convert-release-manifest.ps1` produz apenas as cinco referências
 OCI permitidas em `images.env`. Não verifica criptograficamente a atestação e
 nunca substitui o guard de origem. O destino deve ser novo; não sobrescreve
-configuração existente. Configure o hook real somente após revisão e testes
-de upgrade/recuperação, mantendo publicação/deploy bloqueados até então.
+configuração existente. O hook não depende dele: lê o manifesto JSON diretamente.
+Instale o hook em cada environment somente após revisão do operador.
 
 Secrets por Environment: DEPLOY_SSH_KEY e DEPLOY_SSH_KNOWN_HOSTS. Variáveis:
 DEPLOY_SSH_TARGET e DEPLOY_HOOK. Não enviar valores por chat nem armazená-los

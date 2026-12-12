@@ -97,16 +97,16 @@ argumentos de build: nunca passe secrets por `ARG`. Para testar localmente, use
 um Engine isolado compatível, sem reconfigurar o daemon de um host compartilhado.
 As evidências e limitações estão no [guia da feature 011](../specs/011-padronizacao-cicd/quickstart.md).
 
-As imagens de runtime .NET usam a base `10.0.15-noble-v1` por digest; a
-[receita da base](https://github.com/lzocateli/containers/blob/cca7fba17eca7777b12a437f012a90dbfa9b95ed/LICENSE)
-declara MIT. O bundle autossuficiente de migrations usa o SDK `10.0.404`
+As imagens de runtime .NET usam a base `10.0.16-noble-v1` por digest; a
+[receita da base](https://github.com/lzocateli/containers/blob/1d262bad443ddacef1b8b4d97f6f5c6cc9a6a886/LICENSE)
+declara MIT. O bundle autossuficiente de migrations usa o SDK `10.0.405`
 por digest, compatível com `global.json`; a
-[licença do SDK](https://github.com/dotnet/sdk/blob/v10.0.404/LICENSE.TXT) e a
+[licença do SDK](https://github.com/dotnet/sdk/blob/v10.0.405/LICENSE.TXT) e a
 [licença da receita oficial](https://github.com/dotnet/dotnet-docker/blob/810fe040864a3c1a8a516294bfd39af05d2e1af6/LICENSE)
-são MIT. A web usa nginx `1.30.7-trixie` por digest; o
-[nginx](https://github.com/nginx/nginx/blob/release-1.30.7/LICENSE) e a
+são MIT. A web usa nginx `1.30.9-trixie` por digest; o
+[nginx](https://github.com/nginx/nginx/blob/release-1.30.9/LICENSE) e a
 [receita oficial](https://github.com/nginx/docker-nginx/blob/a2a986d19aac4a79a330e6e0b5171aae4e521926/LICENSE)
-declaram BSD-2-Clause. O pacote `zlib1g` corrigido também é fixado no Dockerfile:
+declaram BSD-2-Clause. Os pacotes corrigidos `zlib1g`, Kerberos, `libc6`/`libc-bin` e `libzstd1` também são fixados no Dockerfile:
 se a versão deixar de estar disponível no repositório Debian, o build deve
 falhar até ser atualizada e novamente verificada, sem dispensar o scan.
 

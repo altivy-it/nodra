@@ -1,16 +1,12 @@
 <!--
 Relatório de impacto da constituição
-Versão: inexistente -> 1.0.0 (constituição inicial, ratificada pelo pedido humano)
-Princípios incluídos: integridade e portabilidade; identidade externa; segurança e privacidade;
-arquitetura e compatibilidade; qualidade verificável e documentação em pt-BR.
-Seções adicionadas: restrições técnicas; processo Spec Kit; governança e versionamento.
-Seções removidas: nenhuma.
-Pendências: migrar sete planos legados congelados após a inicialização do Spec Kit.
-Pendências: obter revisão humana dos oito conjuntos Spec Kit que substituem sete planos legados; arquivar os originais após aprovação.
-Este relatório é temporário para revisão e deve ser removido antes do commit.
+Versão: 1.0.0 -> 1.0.1 (PATCH: o produto AltivyNotes passa a se chamar Nodra; sem mudança de princípio)
+Princípios alterados: nenhum (somente o nome do produto em I–V).
+Seções adicionadas ou removidas: nenhuma.
+Aprovação humana: decisão do mantenedor em 2026-12-11 ("considere o antigo projeto altivynotes como nodra agora").
 -->
 
-# Constituição do AltivyNotes
+# Constituição do Nodra
 
 ## Princípios Fundamentais
 
@@ -26,7 +22,7 @@ comportamento explícito e verificável.
 
 Keycloak é a autoridade de identidade e decisão de autorização. O BFF protege a
 sessão e os tokens; a API aplica as permissões emitidas pelo Keycloak e falha
-fechada. O AltivyNotes não implementa cadastro, credenciais, recuperação de
+fechada. O Nodra não implementa cadastro, credenciais, recuperação de
 senha, memberships ou políticas próprias de autorização.
 
 ### III. Segurança e Privacidade
@@ -111,4 +107,4 @@ novos princípios ou expansão compatível e MAJOR para remoção ou redefiniç�
 incompatível. A revisão de mudanças deve verificar conformidade com esta
 constituição e registrar exceções com justificativa e aprovação humana.
 
-**Versão**: 1.0.0 | **Ratificada**: 2026-10-06 | **Última alteração**: 2026-10-06
+**Versão**: 1.0.1 | **Ratificada**: 2026-10-06 | **Última alteração**: 2026-12-11

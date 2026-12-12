@@ -321,6 +321,10 @@ def test_deleted_note_with_reused_original_path_requires_alternate_restore_desti
     tree.get_by_role("treeitem", name="projetos").click()
     note = tree.get_by_role("treeitem", name="plano.md")
     note.click()
+    if width <= 480:
+        # No shell compacto, os painéis laterais sobrepõem o editor até serem recolhidos.
+        page.get_by_role("button", name="Recolher explorador").click()
+        page.get_by_role("button", name="Recolher painel contextual").click()
     page.get_by_role("button", name="Excluir", exact=True).click()
 
     expect(page.get_by_label("Conteúdo Markdown")).to_have_count(0)
@@ -329,6 +333,9 @@ def test_deleted_note_with_reused_original_path_requires_alternate_restore_desti
     mocked_workspace.notes["projetos/plano.md"] = "# Nota concorrente\n"
     mocked_workspace.folders.add("arquivo")
 
+    if width <= 480:
+        # O controle do topo alterna o explorador; reabri-lo expõe a ação da lixeira.
+        page.get_by_role("button", name="Recolher explorador").click()
     page.get_by_role("button", name="Lixeira", exact=True).click()
     warning = page.locator(".trash-destination-warning")
     expect(warning).to_be_visible()
@@ -424,9 +431,9 @@ def test_bff_unavailable_state_keeps_side_margins(page: Page, base_url: str, wid
     page.route("**/bff/session", lambda route: route.fulfill(status=503))
     page.goto(base_url)
 
-    state = page.get_by_text("Não foi possível consultar o BFF.")
+    state = page.get_by_text("Não foi possível consultar o BFF")
     expect(state).to_be_visible()
-    box = page.locator(".state").bounding_box()
+    box = page.locator(".entry-state").bounding_box()
     assert box is not None and box["x"] >= 16
     assert box["x"] + box["width"] <= width - 16
     expect(page.get_by_role("button", name="Tentar novamente")).to_be_visible()

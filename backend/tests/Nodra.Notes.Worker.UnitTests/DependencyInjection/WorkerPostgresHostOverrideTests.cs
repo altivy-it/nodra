@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Nodra.Backend.Application.Notes;
 using Nodra.Backend.Application.Vaults;
 using Nodra.Backend.Infra.Data.Postgres;
 using Nodra.Notes.Worker.DependencyInjection;
@@ -49,6 +50,15 @@ public sealed class WorkerPostgresHostOverrideTests
 
         _ = Assert.IsType<AdministrativeSmtpNotifier>(
             host.Services.GetRequiredService<IAdministrativeNotifier>());
+    }
+
+    [Fact]
+    public void WorkerResolvesProjectionRebuildHandler()
+    {
+        using var host = CreateWorkerHost(Environments.Production);
+        using var scope = host.Services.CreateScope();
+
+        _ = scope.ServiceProvider.GetRequiredService<RebuildNoteProjectionCommandHandler>();
     }
 
     private static IHost CreateWorkerHost(string environmentName, bool configureSmtp = true)

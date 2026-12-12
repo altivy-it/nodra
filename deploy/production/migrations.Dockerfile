@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-FROM mcr.microsoft.com/dotnet/sdk:10.0.404-noble@sha256:bef136a371963aaa46ec97882845ef6f54dec15728bb4b128b1c2a400ffbc9b4 AS build
+FROM mcr.microsoft.com/dotnet/sdk:10.0.405-noble@sha256:aff8e56307cc2389d1b07d60a2d9512402361d445be6e24630e1edf89ae50bcd AS build
 USER root
 WORKDIR /src
 
@@ -21,7 +21,7 @@ RUN ALTIVY_DESIGNTIME_CONNECTION_STRING='Host=127.0.0.1;Database=altivy;Username
       --target-runtime linux-x64 \
       --output /out/efbundle
 
-FROM docker.io/lzocateli/dotnet-aspnet:10.0.15-noble-v1@sha256:de0e9e46416e3aec0ec28e2e51d401fe4b9d3004133bb93876de0ee16e623c93 AS runtime
+FROM docker.io/lzocateli/dotnet-aspnet:10.0.16-noble-v1@sha256:3c3c0720d57274e329e414e7c71c236f6a5ec67b8b24bc6c98294d55ba935e8a AS runtime
 ARG RELEASE_VERSION=0.1.0
 ARG IMAGE_VERSION=${RELEASE_VERSION}
 LABEL org.opencontainers.image.title="nodra-migrations" \

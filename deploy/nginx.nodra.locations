@@ -1,0 +1,56 @@
+# Rotas do Nodra no gateway compartilhado altivy-identity.
+#
+# Fonte de verdade: nodra/deploy/nginx.nodra.locations. A cópia publicada fica em
+# architecture-knowledge-base/platforms/identity/gateway/conf.d/nodra.locations e
+# é incluída pelo server de identity.conf (porta 7443). Altere aqui e sincronize a
+# cópia por PR no architecture-knowledge-base; não edite somente o gateway.
+#
+# Upstreams usam variáveis para que um container ausente gere 502 sem impedir o
+# start do nginx. Os aliases nodra-web, nodra-bff e nodra-upgrade-api pertencem à
+# rede externa identity-global.
+
+# Liveness do API anterior durante tools/scripts/test-self-hosted-upgrade.ps1.
+# Expõe somente /health/live; fora do teste o upstream não existe e responde 502.
+location = /nodra/_upgrade-smoke/health/live {
+    set $nodra_upgrade_api_upstream nodra-upgrade-api:8080;
+    proxy_intercept_errors off;
+    proxy_pass http://$nodra_upgrade_api_upstream/health/live;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-Proto https;
+    proxy_set_header X-Forwarded-Port 7443;
+}
+
+location ~ ^/nodra/(bff|api/v1|hubs|signin-oidc|signout-callback-oidc)(/|$) {
+    set $nodra_bff_upstream nodra-bff:8080;
+    # A API do Nodra responde problem+json; o gateway não troca o corpo dos erros.
+    proxy_intercept_errors off;
+    rewrite ^/nodra(/.*)$ $1 break;
+    proxy_pass http://$nodra_bff_upstream;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Host $http_host;
+    proxy_set_header X-Forwarded-Prefix /nodra;
+    proxy_set_header X-Forwarded-Proto https;
+    proxy_set_header X-Forwarded-Port 7443;
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection $connection_upgrade;
+}
+
+# Prefixo legado do produto (AltivyNotes): redireciona preservando caminho e query.
+location ~ ^/notes(/.*)?$ {
+    return 301 /nodra$1$is_args$args;
+}
+
+location ~ ^/nodra(/|$) {
+    set $nodra_web_upstream nodra-web:8080;
+    rewrite ^/nodra(/.*)$ $1 break;
+    proxy_pass http://$nodra_web_upstream;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Host $host;
+    proxy_set_header X-Forwarded-Prefix /nodra;
+    proxy_set_header X-Forwarded-Proto https;
+    proxy_set_header X-Forwarded-Port 7443;
+}

@@ -15,7 +15,7 @@ RUN dotnet restore backend/apps/api/Nodra.Notes.Api.csproj
 COPY backend/ backend/
 RUN dotnet publish backend/apps/api/Nodra.Notes.Api.csproj --configuration Release --no-restore --output /app/publish -p:Version=${RELEASE_VERSION}
 
-FROM docker.io/lzocateli/dotnet-aspnet:10.0.15-noble-v1@sha256:de0e9e46416e3aec0ec28e2e51d401fe4b9d3004133bb93876de0ee16e623c93 AS runtime
+FROM docker.io/lzocateli/dotnet-aspnet:10.0.16-noble-v1@sha256:3c3c0720d57274e329e414e7c71c236f6a5ec67b8b24bc6c98294d55ba935e8a AS runtime
 ARG RELEASE_VERSION=0.1.0
 ARG IMAGE_VERSION=${RELEASE_VERSION}
 LABEL org.opencontainers.image.title="nodra-api" \

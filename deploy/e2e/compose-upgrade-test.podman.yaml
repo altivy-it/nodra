@@ -1,0 +1,9 @@
+# Override do teste de upgrade para Podman rootless, aplicado automaticamente por
+# tools/scripts/test-self-hosted-upgrade.ps1 quando o CLI docker é o Podman.
+# Podman não aceita uid=/gid= em tmpfs; a opção U entrega o tmpfs ao usuário da
+# imagem da API (uid 1654).
+services:
+  rollback-api:
+    tmpfs: !override
+      - /tmp
+      - /vaults:rw,noexec,nosuid,size=16m,mode=0700,U

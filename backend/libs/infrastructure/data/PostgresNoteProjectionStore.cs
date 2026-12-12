@@ -43,4 +43,16 @@ public sealed class PostgresNoteProjectionStore(PostgresDbContext dbContext) : I
             .Where(record => record.VaultId == vaultId && record.Path == path.Value)
             .ExecuteDeleteAsync(cancellationToken);
     }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<string>> ListPathsAsync(string vaultId, CancellationToken cancellationToken)
+    {
+        var paths = await dbContext.NoteProjections
+            .AsNoTracking()
+            .Where(record => record.VaultId == vaultId)
+            .Select(record => record.Path)
+            .ToListAsync(cancellationToken);
+        paths.Sort(StringComparer.Ordinal);
+        return paths;
+    }
 }

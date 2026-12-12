@@ -89,7 +89,7 @@ specify extension disable bug
 specify extension enable bug
 ```
 
-No AltivyNotes, a instalação também registra as skills do Copilot em `.github/skills/speckit-bug-*`. Os arquivos de configuração e a extensão ficam sob `.specify/`.
+No Nodra, a instalação também registra as skills do Copilot em `.github/skills/speckit-bug-*`. Os arquivos de configuração e a extensão ficam sob `.specify/`.
 
 Os exemplos acima pressupõem `specify` no PATH. Para usar a versão fixada via
 `uv`, consulte o [guia local de extensões](../../../.github/README.md#spec-kit-e-extensões).

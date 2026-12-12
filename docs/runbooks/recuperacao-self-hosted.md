@@ -27,6 +27,31 @@ autorizacao explicita e janela para todos os consumidores. Apos restart,
 aguarde readiness usando o health check da plataforma; falha de conexao durante
 startup nao prova perda de dados. Nao repita restart nem force encerramento.
 
+## Reconstrucao da projecao de notas
+
+Use quando a projecao PostgreSQL de um vault estiver apagada, corrompida ou com
+entradas de notas que nao existem mais no disco. O vault em disco e a fonte
+canonica: o comando projeta todas as notas existentes e remove somente entradas
+cuja ausencia no disco foi reconfirmada. Se o diretorio do vault nao existir, o
+comando falha sem alterar a projecao.
+
+Execute no container do worker, com a mesma configuracao do servico:
+
+```bash
+podman compose run --rm --no-deps worker rebuild-projection <vaultId>
+```
+
+| Codigo | Significado |
+|---|---|
+| `0` | Sucesso: `Projeção reconstruída: vault=<id> notas=<n> removidas=<m>` |
+| `1` | Falha inesperada; a saida mostra apenas o tipo do erro, sem conteudo de nota |
+| `2` | Argumentos invalidos (`vaultId` com 1 a 64 caracteres `a-z`, `0-9` ou `-`) |
+| `3` | Diretorio do vault indisponivel; nenhuma projecao alterada |
+
+O comando e idempotente e pode ser repetido. O host do worker nao e iniciado
+durante a execucao, portanto nao concorre com o servico em background; ainda
+assim, prefira executar fora de picos de escrita.
+
 ## Backup coordenado
 
 Pre-requisitos: Docker Engine/Desktop, espaco em disco e diretorio de dados
@@ -152,23 +177,48 @@ pwsh -NoProfile -File tools/scripts/test-self-hosted-recovery.ps1
 
 O harness continua sem rede, nao lê o arquivo externo de secrets e nao restaura
 PFX, Keycloak ou grants UMA. A credencial sintetica não sobrevive ao container.
+O database efêmero se chama `altivy`, o mesmo nome concedido pelo bootstrap
+versionado.
+
+No laboratório Linux com Podman, informe o diretório de dados do lab e o bundle
+local. O wrapper `podman-docker` escreve um aviso em stderr que contamina a
+captura de IDs; crie `/etc/containers/nodocker` ou coloque à frente do `PATH` um
+executável `docker` que apenas execute `podman "$@"`:
+
+```bash
+pwsh -NoProfile -File tools/scripts/test-self-hosted-recovery.ps1 \
+  -DataRoot ~/.local/share/nodra-lab/data \
+  -CurrentMigrationImage localhost/nodra-migrations:lab
+```
 
 ## Upgrade, rollback e escalonamento
 
 ### Ensaio de compatibilidade cross-version
 
-Use o harness versionado antes de promover uma migration. Ele cria PostgreSQL
-efêmero sem rede, gera o bundle anterior a partir do commit Git local, aplica
-até `-PreviousMigration`, executa o bundle atual e inicia somente a API anterior
-por digest. O smoke acessa exclusivamente `/health/live` via NGINX; o teste não
-usa Keycloak nem toca na Production.
+Use o harness versionado antes de promover uma migration. Ele usa a
+infraestrutura compartilhada do `architecture-knowledge-base`
+(`platforms/identity`, projeto `altivy-identity`), que precisa estar em
+execução: cria database e role efêmeros `nodra_p04_*` no PostgreSQL
+compartilhado, gera o bundle anterior a partir do commit Git local, aplica até
+`-PreviousMigration`, executa o bundle atual e inicia somente a API anterior por
+digest, com alias `nodra-upgrade-api` em `identity-global`. O smoke acessa
+exclusivamente `https://localhost:7443/nodra/_upgrade-smoke/health/live` pelo
+gateway compartilhado, validando a CA informada em `-TlsCaPath`. O teardown
+remove containers, database e role efêmeros. O teste não usa Keycloak, não cria
+PostgreSQL nem nginx próprios e não toca na Production. Execute um ensaio por
+vez, porque o alias do smoke é único.
 
 ```powershell
 pwsh -NoProfile -File tools/scripts/test-self-hosted-upgrade.ps1 `
   -PreviousCommit 69431f03b72703983c3e2ad0df49cf1a9b5385c1 `
   -PreviousMigration 20260928234000_AddTrashAuditEvents `
-  -PreviousApiImage lzocateli/altivy-api@sha256:1cb3433441b7d8ae98730dba16ff0d2e575177d7aca798ef1e8ac5d0a8d350ee
+  -PreviousApiImage lzocateli/altivy-api@sha256:1cb3433441b7d8ae98730dba16ff0d2e575177d7aca798ef1e8ac5d0a8d350ee `
+  -TlsCaPath $env:ALTIVY_TLS_CA_PATH
 ```
+
+O gateway precisa carregar `conf.d/nodra.locations` (fonte em
+`deploy/nginx.nodra.locations`); sem a rota, o harness falha antes de criar o
+database. Com Podman, o harness aplica `deploy/e2e/compose-upgrade-test.podman.yaml`.
 
 O harness verifica que o bundle atual avance a history, não altere a assinatura
 do schema esperada neste caso e preserve a linha sintética. A asserção de schema
@@ -219,3 +269,15 @@ A imagem API anterior por digest ficou healthy e respondeu liveness pelo NGINX
 allowlist-only. PostgreSQL/API/NGINX executaram em Compose descartável sem rede;
 o teardown removeu containers e o bundle antigo gerado. Esse smoke não valida
 outros serviços antigos, autenticação, CRUD ou identidade real.
+
+Em 2026-12-11, o harness passou a usar PostgreSQL e gateway compartilhados do
+`architecture-knowledge-base`. No laboratório local Podman, aplicou o bundle do
+commit anterior a `bf8c19c` até `20260930123851_ReconcileCurrentModel`, inseriu
+uma linha sintética e aplicou `20261123120000_AddSampleVault` com o bundle
+`localhost/nodra-migrations:lab`: 12→13 entradas na history, assinatura do
+schema inalterada e linha preservada. A API `localhost/nodra-api:lab` por digest
+respondeu liveness pelo gateway compartilhado (TLS validado pela CA do
+laboratório). O teardown não deixou database, role, containers nem a imagem
+temporária. A API usada é a imagem do laboratório, não uma release publicada
+anterior; o ensaio comprova o harness sobre a infraestrutura compartilhada, não
+compatibilidade entre releases.

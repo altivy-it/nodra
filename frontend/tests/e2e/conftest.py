@@ -31,6 +31,32 @@ def pytest_addoption(parser: pytest.Parser) -> None:
         default=os.getenv("ALTIVY_E2E_PERSISTED_NOTE_PATH"),
         help="Nota sintética existente para validar persistência após recriação de containers.",
     )
+    parser.addoption(
+        "--performance-baseline",
+        action="store_true",
+        default=False,
+        help="Executa o baseline de desempenho (opt-in); exige --write-vault-id.",
+    )
+    parser.addoption(
+        "--performance-notes",
+        action="store",
+        type=int,
+        default=1000,
+        help="Quantidade de notas do vault sintético de referência (padrão 1000).",
+    )
+    parser.addoption(
+        "--performance-samples",
+        action="store",
+        type=int,
+        default=200,
+        help="Quantidade de medições de abertura e salvamento (padrão 200).",
+    )
+    parser.addoption(
+        "--performance-report",
+        action="store",
+        default="/app/reports/performance-baseline.json",
+        help="Arquivo JSON com os percentis medidos.",
+    )
 
 
 def pytest_configure(config: pytest.Config) -> None:
@@ -42,6 +68,10 @@ def pytest_configure(config: pytest.Config) -> None:
     config.addinivalue_line(
         "markers",
         "mocked: jornada com API simulada no browser, sem BFF, API ou Keycloak",
+    )
+    config.addinivalue_line(
+        "markers",
+        "performance: baseline de desempenho opt-in contra o laboratório (--performance-baseline)",
     )
 
     if not config.option.base_url:

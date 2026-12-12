@@ -23,7 +23,7 @@ services:
     networks:
       identity-global:
         aliases:
-          - notes-web
+          - nodra-web
 
   bff:
     build:
@@ -71,7 +71,7 @@ services:
       app:
       identity-global:
         aliases:
-          - notes-bff
+          - nodra-bff
 
   api:
     build:

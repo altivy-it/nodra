@@ -58,6 +58,9 @@ public sealed class NoteIndexJobProcessorTests
             DeletedPaths.Add(path.Value);
             return Task.CompletedTask;
         }
+
+        public Task<IReadOnlyList<string>> ListPathsAsync(string vaultId, CancellationToken cancellationToken) =>
+            Task.FromResult<IReadOnlyList<string>>(Paths);
     }
 
     private sealed class StubNoteStore(NoteDocument note) : INoteStore

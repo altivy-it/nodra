@@ -186,7 +186,7 @@ A decisao sera considerada validada quando:
 
 Licenciamento e compliance, SLO/SLA corporativos, RACI de testes de performance
 e riscos e mitigacoes foram movidos para o registro privado de bastidor do
-projeto (`architecture-knowledge-base/projects/AltivyNotes/k6-performance/`)
+projeto (`architecture-knowledge-base/projects/nodra/k6-performance/`)
 por estarem redigidos em tom corporativo genérico que não reflete a realidade
 de um projeto self-hosted de mantenedor único.
 
