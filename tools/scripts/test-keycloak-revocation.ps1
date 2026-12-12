@@ -37,7 +37,7 @@ Windows: %APPDATA%\Microsoft\UserSecrets\Altivy.Notes\.env.
 Motor de containers do runner Playwright: docker ou podman. Padrão: docker.
 
 .PARAMETER PlaywrightImage
-Imagem do runner E2E. Padrão: lzocateli/playwright-e2e:0.1.0.
+Imagem do runner E2E. Padrão: docker.io/lzocateli/playwright-e2e:0.1.0.
 
 .PARAMETER VerifyOnly
 Informa se a permission vault:read está apenas com a policy do proprietário,
@@ -84,7 +84,7 @@ param(
     [ValidateSet('docker', 'podman')]
     [string] $ContainerEngine = 'docker',
 
-    [string] $PlaywrightImage = 'lzocateli/playwright-e2e:0.1.0',
+    [string] $PlaywrightImage = 'docker.io/lzocateli/playwright-e2e:0.1.0',
 
     [switch] $VerifyOnly,
 

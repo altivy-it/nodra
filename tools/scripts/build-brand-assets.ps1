@@ -54,7 +54,7 @@ if (-not $docker) {
     throw 'Docker não encontrado. Instale Docker 29 ou superior e use --help para detalhes.'
 }
 
-$image = 'lzocateli/node:24.15.0-bookworm'
+$image = 'docker.io/lzocateli/node:24.15.0-bookworm'
 $mount = "${repositoryRoot}:/workspace"
 $command = @'
 set -eu

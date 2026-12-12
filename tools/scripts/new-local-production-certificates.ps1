@@ -26,7 +26,7 @@ Arquivo externo de ambiente e CA externa aprovada pelo operador.
 Somente confirmacao sanitizada; nao exibe chaves, senhas ou certificado PFX.
 .NOTES
 Requer PowerShell 7.4+, Docker Linux ou Podman e CA mkcert previamente instalada/confiavel.
-OpenSSL executa em lzocateli/dotnet-sdk:10.0.400-noble. Nao emite TLS publico.
+OpenSSL executa em docker.io/lzocateli/dotnet-sdk:10.0.400-noble. Nao emite TLS publico.
 .LINK
 ../../deploy/self-hosted/README.md
 #>
@@ -130,7 +130,7 @@ openssl pkcs12 -in /certs/altivy-data-protection.pfx -passin env:ALTIVY_DATA_PRO
 cmp /tmp/pfx-certificate-public.pem /tmp/pfx-key-public.pem
 '@
 $script = ': "${ALTIVY_DATA_PROTECTION_CERTIFICATE_PASSWORD:?Senha PFX ausente}"' + "`n" + $generate + "`n" + $validate
-$arguments += @('--entrypoint','/bin/bash','lzocateli/dotnet-sdk:10.0.400-noble','-ec',($script -replace "`r`n","`n"))
+$arguments += @('--entrypoint','/bin/bash','docker.io/lzocateli/dotnet-sdk:10.0.400-noble','-ec',($script -replace "`r`n","`n"))
 $localPreference = $ErrorActionPreference
 $ErrorActionPreference = 'Continue'
 try {
