@@ -78,6 +78,74 @@ jobs:
             lzocateli/angular-cli:22.1.0-node24.15.0-bookworm \
             bash -lc 'npm ci --no-audit --no-fund && npm test -- --watch=false && npm run build -- --configuration production'
 
+  e2e-mocked:
+    name: E2E Mocked
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Start Angular and nginx edge in isolated network
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          docker network create nodra-mocked-e2e
+          docker run --rm --detach --name nodra-mocked-web \
+            --network nodra-mocked-e2e --network-alias web \
+            --volume "$GITHUB_WORKSPACE/frontend/web:/workspace" \
+            --tmpfs /workspace/node_modules:rw,exec,mode=1777 \
+            --tmpfs /workspace/.angular:rw,exec,mode=1777 \
+            --workdir /workspace \
+            lzocateli/angular-cli:22.1.0-node24.15.0-bookworm \
+            bash -lc 'npm ci --no-audit --no-fund && npm exec -- ng serve --host 0.0.0.0'
+          docker run --rm --detach --name nodra-mocked-proxy \
+            --network nodra-mocked-e2e \
+            --publish 127.0.0.1:8088:8080 \
+            --volume "$GITHUB_WORKSPACE/deploy/e2e/nginx-mocked.conf:/etc/nginx/conf.d/default.conf:ro" \
+            lzocateli/nginx:1.28.0-bookworm
+          for _ in $(seq 1 90); do
+            if [[ "$(curl --silent --output /dev/null --write-out '%{http_code}' http://127.0.0.1:8088/)" == "200" ]]; then
+              # Aquece as rotas lazy antes da suíte para evitar timeouts do primeiro acesso.
+              curl --silent --output /dev/null http://127.0.0.1:8088/workspace/lab-0001/files
+              exit 0
+            fi
+            sleep 5
+          done
+          docker logs nodra-mocked-web | tail -50
+          exit 1
+
+      - name: Run mocked Playwright suite through nginx edge
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          mkdir -p "$RUNNER_TEMP/e2e-reports"
+          docker run --rm --network nodra-mocked-e2e \
+            --volume "$GITHUB_WORKSPACE/frontend/tests:/app/tests:ro" \
+            --volume "$RUNNER_TEMP/e2e-reports:/app/reports" \
+            lzocateli/playwright-e2e:0.1.0 \
+            --base-url=http://nodra-mocked-proxy:8080 -m mocked -p no:cacheprovider
+
+      - name: Upload mocked E2E report
+        if: ${{ always() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e2e-mocked
+          path: ${{ runner.temp }}/e2e-reports
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Stop mocked E2E containers
+        if: ${{ always() }}
+        shell: bash
+        run: |
+          docker stop nodra-mocked-proxy nodra-mocked-web || true
+          docker network rm nodra-mocked-e2e || true
+
   backend:
     name: Backend
     runs-on: ubuntu-24.04
@@ -239,6 +307,7 @@ jobs:
       - gitleaks
       - repository-baseline
       - frontend
+      - e2e-mocked
       - backend
       - backend-integration
       - images
@@ -252,6 +321,7 @@ jobs:
           GITLEAKS_RESULT: ${{ needs.gitleaks.result }}
           REPOSITORY_BASELINE_RESULT: ${{ needs.repository-baseline.result }}
           FRONTEND_RESULT: ${{ needs.frontend.result }}
+          E2E_MOCKED_RESULT: ${{ needs.e2e-mocked.result }}
           BACKEND_RESULT: ${{ needs.backend.result }}
           BACKEND_INTEGRATION_RESULT: ${{ needs.backend-integration.result }}
           IMAGES_RESULT: ${{ needs.images.result }}
@@ -261,7 +331,7 @@ jobs:
             echo "Repository Baseline terminou com: $REPOSITORY_BASELINE_RESULT"
             exit 1
           fi
-          for result in "$HYGIENE_RESULT" "$GITLEAKS_RESULT" "$FRONTEND_RESULT" "$BACKEND_RESULT" "$BACKEND_INTEGRATION_RESULT" "$IMAGES_RESULT"; do
+          for result in "$HYGIENE_RESULT" "$GITLEAKS_RESULT" "$FRONTEND_RESULT" "$E2E_MOCKED_RESULT" "$BACKEND_RESULT" "$BACKEND_INTEGRATION_RESULT" "$IMAGES_RESULT"; do
             if [[ "$result" != "success" ]]; then
               echo "Gate de CI terminou com: $result"
               exit 1

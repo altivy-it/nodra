@@ -52,8 +52,20 @@ docker run --rm --network altivy-mocked-e2e `
   --base-url=http://altivy-mocked-proxy:8080 -m mocked -p no:cacheprovider
 ```
 
-O resultado esperado são os testes marcados `mocked` aprovados. Para abrir a
-tela sintética no navegador, use somente `http://localhost:8088/`. Ao terminar,
+O resultado esperado são os testes marcados `mocked` aprovados. O mesmo fluxo
+roda no CI pelo job `e2e-mocked` de `.github/workflows/ci.yml`, que publica o
+relatório como artifact `e2e-mocked` e participa do job `result`.
+
+Com Podman, dois cuidados locais:
+
+- o Podman injeta o proxy HTTP do host nos containers; passe
+  `--http-proxy=false` ao runner Playwright para que o Chromium resolva o nginx
+  da rede isolada diretamente (o container `web` ainda precisa do proxy para
+  `npm ci`);
+- com `umask` restritivo no checkout, os arquivos montados ficam ilegíveis para
+  o usuário `node` da imagem; execute o container `web` com `--user 0:0`.
+
+Para abrir a tela sintética no navegador, use somente `http://localhost:8088/`. Ao terminar,
 encerre somente os containers criados para esta suíte:
 
 ```powershell
@@ -171,6 +183,33 @@ docker run --rm --network host `
   lzocateli/playwright-e2e:0.1.0 `
   --base-url=$env:ALTIVY_E2E_BASE_URL -m authenticated -k "catalog or switch or reload"
 ```
+
+## Baseline de desempenho
+
+`test_notes_performance.py` mede abertura, salvamento e listagem de notas pela
+borda nginx e falha se o p95 exceder as metas do plano mestre (500 ms para
+abrir e 750 ms para salvar). O teste é opt-in: sem `--performance-baseline`,
+ele é ignorado, e não pertence às seleções `mocked` ou `authenticated`.
+
+Use somente um vault sintético e isolado com permissão de escrita. Na primeira
+execução, o teste cria até `--performance-notes` notas (padrão 1.000) em
+`perf-baseline/` e as reutiliza nas execuções seguintes:
+
+```powershell
+New-Item -ItemType Directory -Force reports | Out-Null
+docker run --rm --network host `
+  --env ALTIVY_E2E_USERNAME --env ALTIVY_E2E_PASSWORD `
+  --env ALTIVY_E2E_WRITE_VAULT_ID=lab-write-e2e `
+  --volume "${PWD}/frontend/tests:/app/tests:ro" `
+  --volume "${PWD}/reports:/app/reports" `
+  lzocateli/playwright-e2e:0.1.0 `
+  /app/tests/e2e/test_notes_performance.py `
+  --base-url=https://localhost:7443/nodra --performance-baseline
+```
+
+`--performance-samples` (padrão 200) define o número de amostras, e
+`--performance-report` define o destino do JSON. Registre os resultados em
+[docs/performance/baseline-notas.md](../../../docs/performance/baseline-notas.md).
 
 ## Cobertura e limites
 
