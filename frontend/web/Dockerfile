@@ -11,7 +11,7 @@ ARG WEB_CONFIGURATION=production
 ARG WEB_BASE_HREF=/
 RUN npm run build -- --configuration ${WEB_CONFIGURATION} --base-href ${WEB_BASE_HREF}
 
-FROM docker.io/library/nginx:1.30.7-trixie@sha256:8a7280c664b1a205092ffea6443299e6d307fe65b6f946b02028fa311c29fd01 AS runtime
+FROM docker.io/library/nginx:1.30.9-trixie@sha256:b179244a74b5b647730df8d34d15de47fc5bcdc670b698b7a4f5599b0fcff5dc AS runtime
 USER root
 ARG RELEASE_VERSION=0.1.0
 ARG IMAGE_VERSION=${RELEASE_VERSION}
@@ -27,6 +27,7 @@ RUN apt-get update \
   && apt-get install --yes --no-install-recommends curl zlib1g=1:1.3.dfsg+really1.3.1-1+deb13u1 \
     libgssapi-krb5-2=1.21.3-5+deb13u2 libk5crypto3=1.21.3-5+deb13u2 \
     libkrb5-3=1.21.3-5+deb13u2 libkrb5support0=1.21.3-5+deb13u2 \
+    libc6=2.41-12+deb13u6 libc-bin=2.41-12+deb13u6 libzstd1=1.5.7+dfsg-1+deb13u1 \
   && rm -rf /var/lib/apt/lists/* \
   && sed -i 's#^[[:space:]]*pid[[:space:]].*#pid /tmp/nginx.pid;#' /etc/nginx/nginx.conf \
   && chown -R nginx:nginx /usr/share/nginx/html /var/cache/nginx /var/log/nginx /var/run
