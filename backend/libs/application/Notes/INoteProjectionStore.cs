@@ -16,4 +16,9 @@ public interface INoteProjectionStore
     /// Remove a projeção de uma nota que deixou de existir no filesystem.
     /// </summary>
     Task DeleteAsync(string vaultId, NotePath path, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Lista os caminhos projetados do vault, em ordem ordinal.
+    /// </summary>
+    Task<IReadOnlyList<string>> ListPathsAsync(string vaultId, CancellationToken cancellationToken);
 }

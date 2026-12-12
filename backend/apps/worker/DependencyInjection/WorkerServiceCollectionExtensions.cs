@@ -58,6 +58,7 @@ public static class WorkerServiceCollectionExtensions
         _ = services.AddSingleton<IVaultFileSystemProvisioner>(new FileSystemVaultProvisioner(vaultRoot));
         _ = services.AddSingleton<INoteStore>(new FileSystemNoteStore(vaultRoot));
         _ = services.AddScoped<NoteIndexJobProcessor>();
+        _ = services.AddScoped<RebuildNoteProjectionCommandHandler>();
         var smtpSection = configuration.GetSection(AdministrativeSmtpOptions.SectionName);
         var smtpIsConfigured = s_smtpConfigurationKeys.Any(key => !string.IsNullOrWhiteSpace(smtpSection[key]));
         if (environment.IsDevelopment() && !smtpIsConfigured)

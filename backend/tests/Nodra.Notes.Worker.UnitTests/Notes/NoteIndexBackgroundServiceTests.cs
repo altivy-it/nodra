@@ -111,5 +111,8 @@ public sealed class NoteIndexBackgroundServiceTests
 
         public Task DeleteAsync(string vaultId, NotePath path, CancellationToken cancellationToken) =>
             throw new NotSupportedException();
+
+        public Task<IReadOnlyList<string>> ListPathsAsync(string vaultId, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
     }
 }
