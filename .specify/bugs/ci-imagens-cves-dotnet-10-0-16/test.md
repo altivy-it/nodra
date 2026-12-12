@@ -4,7 +4,7 @@
 - **Verificado em**: 2026-12-11
 - **Avaliação**: ./assessment.md
 - **Correção**: ./fix.md
-- **Resultado**: resolved locally; CI pendente
+- **Resultado**: resolved
 
 ## Critério
 
@@ -20,9 +20,9 @@ continuam funcionais.
 | Runtime e glibc da imagem API | `10.0.16`, `libc6 2.39-0ubuntu8.13` |
 | Smoke da web (`/` e fallback da SPA) | 200, usuário `nginx` |
 | Bundle de migrations e API novos no ensaio de upgrade sobre a infra compartilhada | aprovado (12→13, liveness pelo gateway) |
-| Job `Container Images` no CI do PR #41 | pendente da nova execução |
+| Job `Container Images` e check `Result` no CI do PR #41 (`a9efdbf`, [run 48912312294](https://github.com/altivy-it/nodra/actions/runs/48912312294)) | aprovado |
 
 ## Conclusão
 
-Resolvido localmente. A confirmação definitiva é o job `Container Images` e o
-check `Result` do PR #41 passarem com Docker BuildKit.
+Resolvido. O job `Container Images` (Docker BuildKit, build, scan e atestações)
+e o check `Result` do PR #41 passaram em `a9efdbf`.
