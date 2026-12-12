@@ -25,7 +25,7 @@ comando a partir de `architecture-knowledge-base/platforms/identity`, com
 
 ```powershell
 ./scripts/publish-product-theme.ps1 `
-  -Product altivynotes `
+  -Product nodra `
   -SourcePath ../../Nodra/deploy/keycloak/.build/keycloak-theme/altivy
 ```
 

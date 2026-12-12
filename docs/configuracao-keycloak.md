@@ -114,7 +114,7 @@ Nodra e publique-o no bind mount central antes de iniciar a plataforma:
 ./deploy/keycloak/build-theme.ps1
 Set-Location ../architecture-knowledge-base/platforms/identity
 ./scripts/publish-product-theme.ps1 `
-  -Product altivynotes `
+  -Product nodra `
   -SourcePath ../../Nodra/deploy/keycloak/.build/keycloak-theme/altivy
 ./scripts/initialize-local-platform.ps1
 ./scripts/start-platform.ps1

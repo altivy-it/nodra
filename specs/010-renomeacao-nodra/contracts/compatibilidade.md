@@ -23,7 +23,7 @@
 | Cookies __Host-Altivy.* e X-Altivy-Antiforgery | BFF e frontend | Protocolo deve permanecer sincronizado |
 | ConnectionStrings:AltivyPostgres | API, worker e Compose | Configuracao externa instalada |
 | Variaveis ALTIVY_* | Compose, scripts, CI e operadores | Interface externa de configuracao |
-| Namespace Compose altivy-notes/altivynotes e aliases de servicos instalados | Compose e infraestrutura externa | Nao iniciar um ambiente paralelo por troca de marca |
+| Namespace Compose altivy-notes/altivynotes e aliases `altivynotes-*` da borda de produção VPS | Compose e infraestrutura externa | Nao iniciar um ambiente paralelo por troca de marca |
 | Microsoft/UserSecrets/Altivy.Notes/.env | Configuracao externa Windows | Caminho unico imposto pelas regras de seguranca |
 | altivy:last-vault:v1:* e altivy:preferences:v1:* | Navegador | Preferencias existentes sem descarte |
 | altivy.trash-purge.pending-v1 | Navegador | Nao perder rastreio de operacao pendente |
@@ -32,6 +32,11 @@
 | Aliases altivy-notes-* das quatro skills auxiliares | Instrucoes locais e registros historicos | Compatibilidade de comandos, sem alterar componentes oficiais |
 | Titulo historico da constituicao ratificada | Governanca | Sem alterar principios ou ratificacao no fluxo de renomeacao |
 | Paths locais existentes | Ambiente de desenvolvimento/operacao | Nao mover workspace, vaults ou secrets implicitamente |
+
+> **Revisão de 2026-12-11 (decisão humana, spec 014):** os aliases `notes-web`/`notes-bff`
+> da rede `identity-global` passaram a `nodra-web`/`nodra-bff`, e o prefixo público
+> local passou de `/notes` para `/nodra` (com `301` a partir de `/notes`). Realm,
+> clients, banco, roles e tema `altivy` continuam preservados.
 
 Preservar identificadores nao autoriza preservar nomes de produto visiveis incorretos. Nao adicionar fallback de issuer/audience nem aceitar tokens de dois realms para facilitar a renomeacao.
 

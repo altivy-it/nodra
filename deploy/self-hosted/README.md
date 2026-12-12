@@ -176,8 +176,15 @@ A stack `nodra` ingressa nas redes externas ja existentes:
 - `app`: comunicacao interna entre os quatro servicos do produto.
 
 Nenhuma porta e publicada diretamente pelo Compose do produto. A borda publica
-e o gateway compartilhado, que encaminha `/nodra` para os aliases `notes-web` e
-`notes-bff`. A URL canonica local e `https://localhost:7443/nodra`.
+e o gateway compartilhado, que encaminha `/nodra` para os aliases `nodra-web` e
+`nodra-bff`. A URL canonica local e `https://localhost:7443/nodra`; o prefixo
+legado `/notes` responde `301` para `/nodra`.
+
+As rotas do Nodra no gateway tem fonte de verdade em
+`deploy/nginx.nodra.locations`. A copia publicada fica em
+`architecture-knowledge-base/platforms/identity/gateway/conf.d/nodra.locations`,
+incluida por `identity.conf`; altere este arquivo e sincronize a copia por PR
+no `architecture-knowledge-base`, recarregando o nginx do gateway em seguida.
 
 ## Sequencia de execucao
 
