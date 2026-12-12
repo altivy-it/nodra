@@ -62,7 +62,7 @@ services:
           - nodra-bff
 
   vaults-init:
-    image: lzocateli/dotnet-aspnet:10.0.11-noble
+    image: docker.io/lzocateli/dotnet-aspnet:10.0.11-noble
     # named volumes são criados root:root; a imagem roda não-root por padrão, então força root aqui.
     user: "0:0"
     entrypoint: ["chown", "-R", "1654:1654", "/vaults"]
@@ -143,7 +143,7 @@ services:
     restart: "no"
 
   integration-tests:
-    image: lzocateli/dotnet-sdk:10.0.400-noble
+    image: docker.io/lzocateli/dotnet-sdk:10.0.400-noble
     profiles:
       - integration-tests
     working_dir: /workspace/backend

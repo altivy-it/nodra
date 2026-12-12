@@ -281,7 +281,7 @@ try {
         & icacls $DataRoot /inheritance:r /grant:r "${owner}:(OI)(CI)F" | Out-Null
         if ($LASTEXITCODE -ne 0) { throw 'ACL de dados falhou.' }
     }
-    Invoke-Docker -Arguments @('run','--rm','--network','none','--user','0:0','--volume',"${DataRoot}:/data",'--entrypoint','/bin/sh','lzocateli/dotnet-aspnet:10.0.11-noble','-ec','chown 1654:1654 /data/vaults /data/bff-keys; chmod 0700 /data/vaults /data/bff-keys /data/backups') -Quiet
+    Invoke-Docker -Arguments @('run','--rm','--network','none','--user','0:0','--volume',"${DataRoot}:/data",'--entrypoint','/bin/sh','docker.io/lzocateli/dotnet-aspnet:10.0.11-noble','-ec','chown 1654:1654 /data/vaults /data/bff-keys; chmod 0700 /data/vaults /data/bff-keys /data/backups') -Quiet
     $databaseContainer = Invoke-Docker -Arguments @('ps','--filter','label=com.docker.compose.project=altivy-identity','--filter','label=com.docker.compose.service=postgres','--format','{{.ID}}') -Capture
     if ([string]::IsNullOrWhiteSpace($databaseContainer) -or $databaseContainer -match "`r?`n") { throw 'PostgreSQL compartilhado altivy-identity nao esta em execucao de forma univoca.' }
     $databaseImageId = Invoke-Docker -Arguments @('inspect','--format','{{.Image}}',$databaseContainer) -Capture
@@ -315,7 +315,7 @@ try {
         try { $metadataStream.Write($metadataBytes,0,$metadataBytes.Length) }
         finally { $metadataStream.Dispose() }
         $archiveCommand = "set -eu; umask 077; trap 'rm -f /data/backups/$backupId.tar.gz.partial /data/backups/$backupId.sha256.partial /data/backups/$backupId.files.sha256.partial /data/backups/$backupId.metadata.json.partial' EXIT; cd /data; find vaults bff-keys -type f -print0 | sort -z | xargs -0 -r sha256sum > /data/backups/$backupId.files.sha256.partial; tar -czf /data/backups/$backupId.tar.gz.partial -C /data vaults bff-keys; mv /data/backups/$backupId.tar.gz.partial /data/backups/$backupId.tar.gz; mv /data/backups/$backupId.files.sha256.partial /data/backups/$backupId.files.sha256; mv /data/backups/$backupId.metadata.json.partial /data/backups/$backupId.metadata.json; cd /data/backups; sha256sum $backupId.dump $backupId.tar.gz $backupId.metadata.json > $backupId.sha256.partial; sha256sum --check $backupId.sha256.partial; mv $backupId.sha256.partial $backupId.sha256; cd /data; if [ -s backups/$backupId.files.sha256 ]; then sha256sum --check backups/$backupId.files.sha256; fi; chmod 0600 backups/$backupId.dump backups/$backupId.tar.gz backups/$backupId.sha256 backups/$backupId.files.sha256 backups/$backupId.metadata.json"
-        Invoke-Docker -Arguments @('run','--rm','--network','none','--user','0:0','--volume',"${DataRoot}:/data",'--entrypoint','/bin/sh','lzocateli/dotnet-aspnet:10.0.11-noble','-ec',$archiveCommand) -Quiet
+        Invoke-Docker -Arguments @('run','--rm','--network','none','--user','0:0','--volume',"${DataRoot}:/data",'--entrypoint','/bin/sh','docker.io/lzocateli/dotnet-aspnet:10.0.11-noble','-ec',$archiveCommand) -Quiet
         Write-Host "Backup pre-migration verificado (ID $backupId)."
         $migrationImage = [string]$settings.ALTIVY_MIGRATIONS_IMAGE
         if (-not $NoBuild) {
@@ -333,7 +333,7 @@ try {
         Write-Host 'Migrations validadas no PostgreSQL compartilhado.'
         if ($ValidationVaultId) {
             # Criado em container: com Podman rootless, vaults/ pertence a um subuid e nao e acessivel pelo host.
-            Invoke-Docker -Arguments @('run','--rm','--network','none','--user','0:0','--volume',"$([IO.Path]::GetFullPath((Join-Path $DataRoot 'vaults'))):/vaults",'--entrypoint','/bin/sh','lzocateli/dotnet-aspnet:10.0.11-noble','-ec',"test ! -L /vaults/$ValidationVaultId; if [ ! -e /vaults/$ValidationVaultId ]; then mkdir /vaults/$ValidationVaultId; chown 1654:1654 /vaults/$ValidationVaultId; chmod 0700 /vaults/$ValidationVaultId; fi; test -d /vaults/$ValidationVaultId") -Quiet
+            Invoke-Docker -Arguments @('run','--rm','--network','none','--user','0:0','--volume',"$([IO.Path]::GetFullPath((Join-Path $DataRoot 'vaults'))):/vaults",'--entrypoint','/bin/sh','docker.io/lzocateli/dotnet-aspnet:10.0.11-noble','-ec',"test ! -L /vaults/$ValidationVaultId; if [ ! -e /vaults/$ValidationVaultId ]; then mkdir /vaults/$ValidationVaultId; chown 1654:1654 /vaults/$ValidationVaultId; chmod 0700 /vaults/$ValidationVaultId; fi; test -d /vaults/$ValidationVaultId") -Quiet
             $fixtureSql = @"
 BEGIN;
 INSERT INTO altivy.vaults ("Id", "Name", state)
@@ -345,7 +345,7 @@ END `$fixture`$;
 COMMIT;
 "@
             Set-ProcessSetting 'PGPASSWORD' $migrator.get_Item('Password')
-            Invoke-Docker -Arguments @('run','--rm','--network','identity-client','--env','PGPASSWORD','--entrypoint','psql','lzocateli/postgresql:18.4-pgvector0.8.6-bookworm','-X','-q','-h','postgres','-U','altivy_migrator','-d','altivy','-v','ON_ERROR_STOP=1') -InputText $fixtureSql -Quiet
+            Invoke-Docker -Arguments @('run','--rm','--network','identity-client','--env','PGPASSWORD','--entrypoint','psql','docker.io/lzocateli/postgresql:18.4-pgvector0.8.6-bookworm','-X','-q','-h','postgres','-U','altivy_migrator','-d','altivy','-v','ON_ERROR_STOP=1') -InputText $fixtureSql -Quiet
             Set-ProcessSetting 'PGPASSWORD' $null
             Write-Host 'Fixture sintetica pronta; autorizacao continua sendo exclusiva do Keycloak.'
         }
@@ -384,7 +384,7 @@ COMMIT;
             Remove-Item -LiteralPath $metadataPartialPath -Force
         }
     }
-    Invoke-Docker -Arguments @('run','--rm','--network','host','--volume',"${CertificateDirectory}:/certs:ro",'--entrypoint','curl','lzocateli/dotnet-sdk:10.0.400-noble','--cacert','/certs/rootCA.pem','--silent','--show-error','--fail',($origin.AbsoluteUri.TrimEnd('/') + '/bff/session'))
+    Invoke-Docker -Arguments @('run','--rm','--network','host','--volume',"${CertificateDirectory}:/certs:ro",'--entrypoint','curl','docker.io/lzocateli/dotnet-sdk:10.0.400-noble','--cacert','/certs/rootCA.pem','--silent','--show-error','--fail',($origin.AbsoluteUri.TrimEnd('/') + '/bff/session'))
     Write-Host "Production online em $($origin.AbsoluteUri.TrimEnd('/'))."
 } finally {
     foreach ($name in $savedEnvironment.Keys) { [Environment]::SetEnvironmentVariable($name,$savedEnvironment[$name],'Process') }

@@ -1,6 +1,6 @@
 services:
   source:
-    image: lzocateli/dotnet-sdk:10.0.400-noble
+    image: docker.io/lzocateli/dotnet-sdk:10.0.400-noble
     environment:
       RUNTIME: ${ALTIVY_POSTGRES_RUNTIME_CONNECTION_STRING:-${ALTIVY_INTEGRATION_RUNTIME_CONNECTION_STRING:-}}
       MIGRATOR: ${ALTIVY_POSTGRES_MIGRATOR_CONNECTION_STRING:-${ALTIVY_INTEGRATION_MIGRATOR_CONNECTION_STRING:-}}

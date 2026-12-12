@@ -1,6 +1,6 @@
 services:
   browser-tests:
-    image: lzocateli/playwright-e2e:0.1.0
+    image: docker.io/lzocateli/playwright-e2e:0.1.0
     profiles: [e2e]
     network_mode: host
     environment:

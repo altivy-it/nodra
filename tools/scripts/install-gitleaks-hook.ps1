@@ -5,7 +5,7 @@ Instala o hook pre-commit obrigatorio de deteccao de secrets do Nodra.
 .DESCRIPTION
 Configura core.hooksPath como .githooks no clone Git informado e confirma que o
 hook versionado esta disponivel. O hook executa exclusivamente a imagem
-lzocateli/gitleaks:8.30.1 por Docker e analisa o diff staged antes do commit.
+docker.io/lzocateli/gitleaks:8.30.1 por Docker e analisa o diff staged antes do commit.
 
 .PARAMETER RepositoryRoot
 Raiz do clone Git. O padrao e dois niveis acima de tools/scripts.
