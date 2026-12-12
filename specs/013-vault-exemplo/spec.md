@@ -4,7 +4,7 @@
 
 **Criada em**: 2026-11-23
 
-**Status**: Rascunho
+**Status**: Concluída — 21/21 tarefas executadas e validadas, entregue no PR #35; status confirmado pelo mantenedor em 2026-12-11
 
 **Entrada**: Descrição fornecida: "Crie um vault de exemplo para o projeto, mova o documento markdown para lá, não deixe que o usuário exclua esse vault, na verdade esse vault é apenas de exemplo, não pode ser editado, o documento de exemplo deve permitir que o usuário faça o que quiser, mas não grave para evitar perder os dados originais."
 
